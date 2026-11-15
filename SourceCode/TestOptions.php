@@ -42,7 +42,7 @@ class TestOptions
 	/**
 	 * Additional Guzzle options to be included.
 	 *
-	 * @var null|array<string, bool|integer|object>
+	 * @var null|array<string, mixed>
 	 */
 	public ?array $guzzleAdditionalOptions = null;
 
