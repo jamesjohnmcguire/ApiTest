@@ -7,14 +7,13 @@ Please :star: star this project!
 
 ### Requirements/dependencies
 
-* [PHP >= 8.1.1](https://php.net/)
+* [PHP 8.2 or later in the PHP 8.x series](https://php.net/)
 
-This requirement could potentially be relaxed to older version of PHP upon request.
+Use a current security patch release of your PHP version. Local development uses PHP 8.5.12 or later; CI checks PHP 8.2 through 8.5.
 
 * [php-http/guzzle7-adapter >= 1.0](https://github.com/php-http/guzzle7-adapter)
 
-* [PHPUnit >= 11 || 12 || 13](https://phpunit.de/)
-
+* [PHPUnit 11, 12, or 13](https://phpunit.de/), selected by Composer for your PHP version.
 
 ## Installation
 ### Git
