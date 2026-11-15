@@ -34,6 +34,7 @@
 	<testsuites>
 		<testsuite name="all">
 			<file>APITests.php</file>
+			<file>exceptionTests.php</file>
 		</testsuite>
 	</testsuites>
 </phpunit>
