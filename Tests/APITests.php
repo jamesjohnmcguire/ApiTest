@@ -19,8 +19,11 @@ use DigitalZenWorks\ApiTest\APITester;
 use DigitalZenWorks\ApiTest\PageTester;
 use DigitalZenWorks\ApiTest\TestOptions;
 use GuzzleHttp\Cookie\CookieJar;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Http\Message\RequestInterface;
 
 /**
  * APITests class.
@@ -335,6 +338,122 @@ final class APITests extends AbstractTestBase
 		$options->userAgent = $userAgent;
 
 		$this->assertEquals($expected, $options->userAgent);
+	}
+
+	/**
+	 * Custom headers and multi-value headers reach the outgoing request.
+	 *
+	 * @return void
+	 */
+	#[Group('headers')]
+	#[Test]
+	public function customRequestHeadersArePreserved() : void
+	{
+		$options = new TestOptions();
+		$options->guzzleAdditionalOptions =
+		[
+			'headers' =>
+			[
+				'Authorization' => 'Bearer example-token',
+				'X-Trace'       => ['first', 'second'],
+				'Accept'        => 'application/custom+json',
+				'Content-Type'  => 'application/custom+json'
+			]
+		];
+
+		$mockHandler = $this->createMockHandler($options);
+		$this->apiTester->apiEndPointTest('GET', '/headers', null, $options);
+
+		$request = $mockHandler->getLastRequest();
+		$this->assertInstanceOf(RequestInterface::class, $request);
+		$this->assertSame(
+			'Bearer example-token',
+			$request->getHeaderLine('Authorization'));
+		$this->assertSame(['first', 'second'], $request->getHeader('X-Trace'));
+		$this->assertSame(
+			'application/custom+json',
+			$request->getHeaderLine('Accept'));
+		$this->assertSame(
+			'application/custom+json',
+			$request->getHeaderLine('Content-Type'));
+	}
+
+	/**
+	 * The configured user agent overrides every casing of the header name.
+	 *
+	 * @return void
+	 */
+	#[Group('headers')]
+	#[Test]
+	public function configuredUserAgentOverridesCustomHeaders() : void
+	{
+		$options = new TestOptions();
+		$options->userAgent = 'ApiTest/headers';
+		$options->guzzleAdditionalOptions =
+		[
+			'headers' =>
+			[
+				'User-Agent' => 'Original agent',
+				'user-agent' => 'Lowercase agent',
+				'USER-AGENT' => ['Uppercase agent'],
+				'X-Trace'    => 'preserved'
+			]
+		];
+
+		$mockHandler = $this->createMockHandler($options);
+		$this->apiTester->apiEndPointTest('GET', '/headers', null, $options);
+
+		$request = $mockHandler->getLastRequest();
+		$this->assertInstanceOf(RequestInterface::class, $request);
+		$this->assertSame(
+			[$options->userAgent],
+			$request->getHeader('User-Agent'));
+		$this->assertSame('preserved', $request->getHeaderLine('X-Trace'));
+	}
+
+	/**
+	 * Default request headers are retained when no headers are supplied.
+	 *
+	 * @return void
+	 */
+	#[Group('headers')]
+	#[Test]
+	public function defaultRequestHeadersArePreserved() : void
+	{
+		$options = new TestOptions();
+
+		$mockHandler = $this->createMockHandler($options);
+		$this->apiTester->apiEndPointTest('GET', '/headers', null, $options);
+
+		$request = $mockHandler->getLastRequest();
+		$this->assertInstanceOf(RequestInterface::class, $request);
+		$this->assertSame(
+			[$options->userAgent],
+			$request->getHeader('User-Agent'));
+		$this->assertSame(
+			'application/json',
+			$request->getHeaderLine('Accept'));
+		$this->assertSame(
+			'application/json',
+			$request->getHeaderLine('Content-Type'));
+	}
+
+	/**
+	 * Mock the transport while retaining the client's request defaults.
+	 *
+	 * @param TestOptions $options The request options to configure.
+	 *
+	 * @return MockHandler
+	 */
+	private function createMockHandler(TestOptions $options) : MockHandler
+	{
+		$this->apiTester = new APITester('https://example.test');
+		$response = new Response(200, [], '{"success":true}');
+		$mockHandler = new MockHandler([$response]);
+		$options->guzzleAdditionalOptions ??= [];
+		$options->guzzleAdditionalOptions['handler'] = $mockHandler;
+
+		return $mockHandler;
 	}
 
 	/**

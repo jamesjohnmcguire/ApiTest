@@ -32,8 +32,8 @@ class TestOptions
 	public bool $contentRequired = true;
 
 	/**
-	 * Indicates whether an error is expected.  This may be by a thown
-	 * exception or by a 'error' field in the response.
+	 * Indicates whether an HTTP error or an 'error' response field is
+	 * expected. Transport failures without a response are always rethrown.
 	 *
 	 * @var boolean
 	 */
