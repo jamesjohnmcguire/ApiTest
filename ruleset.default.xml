@@ -62,13 +62,6 @@
 		<exclude name="Generic.WhiteSpace.ScopeIndent.Incorrect"/>
 		<exclude name="Generic.WhiteSpace.ScopeIndent.IncorrectExact"/>
 		<exclude name="NormalizedArrays.Arrays.CommaAfterLast.MissingMultiLine"/>
-		<!-- Deprecated -->
-		<exclude name="Generic.Debug.ClosureLinter"/>
-		<exclude name="Generic.Debug.CSSLint"/>
-		<exclude name="Generic.Debug.ESLint"/>
-		<exclude name="Generic.Debug.JSHint"/>
-		<exclude name="Generic.Formatting.NoSpaceAfterCast"/>
-		<exclude name="Generic.Functions.CallTimePassByReference"/>
 	</rule>
 
 	<rule ref="PEAR">
@@ -169,33 +162,6 @@
 		<exclude name="Squiz.WhiteSpace.FunctionSpacing.BeforeFirst"/>
 		<exclude name="Squiz.WhiteSpace.MemberVarSpacing.FirstIncorrect"/>
 		<exclude name="Squiz.WhiteSpace.OperatorSpacing.SpacingAfter"/>
-		<!-- Deprecated -->
-		<exclude name="Squiz.Classes.DuplicateProperty"/>
-		<exclude name="Squiz.CSS.ClassDefinitionClosingBraceSpace"/>
-		<exclude name="Squiz.CSS.ClassDefinitionNameSpacing"/>
-		<exclude name="Squiz.CSS.ClassDefinitionOpeningBraceSpace"/>
-		<exclude name="Squiz.CSS.ColonSpacing"/>
-		<exclude name="Squiz.CSS.ColourDefinition"/>
-		<exclude name="Squiz.CSS.DisallowMultipleStyleDefinitions"/>
-		<exclude name="Squiz.CSS.DuplicateClassDefinition"/>
-		<exclude name="Squiz.CSS.DuplicateStyleDefinition"/>
-		<exclude name="Squiz.CSS.EmptyClassDefinition"/>
-		<exclude name="Squiz.CSS.EmptyStyleDefinition"/>
-		<exclude name="Squiz.CSS.ForbiddenStyles"/>
-		<exclude name="Squiz.CSS.Indentation"/>
-		<exclude name="Squiz.CSS.LowercaseStyleDefinition"/>
-		<exclude name="Squiz.CSS.MissingColon"/>
-		<exclude name="Squiz.CSS.NamedColours"/>
-		<exclude name="Squiz.CSS.Opacity"/>
-		<exclude name="Squiz.CSS.SemicolonSpacing"/>
-		<exclude name="Squiz.CSS.ShorthandSize"/>
-		<exclude name="Squiz.Debug.JavaScriptLint"/>
-		<exclude name="Squiz.Debug.JSLint"/>
-		<exclude name="Squiz.Objects.DisallowObjectStringIndex"/>
-		<exclude name="Squiz.Objects.ObjectMemberComma"/>
-		<exclude name="Squiz.WhiteSpace.LanguageConstructSpacing"/>
-		<exclude name="Squiz.WhiteSpace.PropertyLabelSpacing"/>
-		<exclude name="Zend.Debug.CodeAnalyzer"/>
 	</rule>
 
 	<rule ref="Universal">
