@@ -2,3 +2,4 @@
 /vendor/
 
 *.code-workspace
+/Tests/.phpunitCache/
