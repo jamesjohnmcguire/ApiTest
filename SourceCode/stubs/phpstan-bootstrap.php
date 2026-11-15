@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Notarization Application PlugIn - PHPStan Bootstrap File
  *
