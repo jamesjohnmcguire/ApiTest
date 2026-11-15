@@ -2,7 +2,7 @@
 <ruleset name="API Tester Coding Standard"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
-	<config name="testVersion" value="7.4-"/>
+	<config name="testVersion" value="8.2-"/>
 
  	<rule ref="./ruleset.default.xml"/>
 
