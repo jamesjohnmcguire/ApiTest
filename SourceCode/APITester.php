@@ -274,36 +274,39 @@ class APITester
 		$stream = $response->getBody();
 		$body = $stream->getContents();
 
-		if ($expectedJson === true)
+		if ($body !== '' || $contentRequired === true)
 		{
-			if ($tryBasicAsserts === true)
+			if ($expectedJson === true)
 			{
-				assertJson($body);
-			}
+				if ($tryBasicAsserts === true)
+				{
+					assertJson($body);
+				}
 
-			$data = json_decode($body, true);
-		}
-		else
-		{
-			$data = $body;
-		}
-
-		if ($contentRequired === true && $tryBasicAsserts === true)
-		{
-			assertNotEmpty($data);
-		}
-
-		$isArray = is_array($data);
-
-		if ($isArray === true && $tryBasicAsserts === true)
-		{
-			if ($errorExpected === false)
-			{
-				assertArrayNotHasKey('error', $data);
+				$data = json_decode($body, true);
 			}
 			else
 			{
-				assertArrayHasKey('error', $data);
+				$data = $body;
+			}
+
+			if ($contentRequired === true && $tryBasicAsserts === true)
+			{
+				assertNotEmpty($data);
+			}
+
+			$isArray = is_array($data);
+
+			if ($isArray === true && $tryBasicAsserts === true)
+			{
+				if ($errorExpected === false)
+				{
+					assertArrayNotHasKey('error', $data);
+				}
+				else
+				{
+					assertArrayHasKey('error', $data);
+				}
 			}
 		}
 
