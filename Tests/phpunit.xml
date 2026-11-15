@@ -36,6 +36,7 @@
 			<file>APITests.php</file>
 			<file>exceptionTests.php</file>
 			<file>responseBodyTests.php</file>
+			<file>responseStreamTests.php</file>
 		</testsuite>
 	</testsuites>
 </phpunit>

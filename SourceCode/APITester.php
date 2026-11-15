@@ -22,6 +22,7 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Utils;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 
 // phpcs:disable Universal.UseStatements.DisallowUseFunction.FoundWithoutAlias
 use function PHPUnit\Framework\assertArrayHasKey;
@@ -272,7 +273,7 @@ class APITester
 		bool $tryBasicAsserts = true) : string
 	{
 		$stream = $response->getBody();
-		$body = $stream->getContents();
+		$body = self::readResponseBody($stream);
 
 		if ($body !== '' || $contentRequired === true)
 		{
@@ -352,6 +353,40 @@ class APITester
 		}
 
 		return $status;
+	}
+
+	/**
+	 * Read a seekable body in full and restore its original position.
+	 * Nonseekable streams are consumed from their current position.
+	 *
+	 * @param StreamInterface $stream The response body stream.
+	 *
+	 * @return string
+	 */
+	private static function readResponseBody(StreamInterface $stream) : string
+	{
+		$isSeekable = $stream->isSeekable();
+
+		if ($isSeekable === true)
+		{
+			$position = $stream->tell();
+
+			try
+			{
+				$stream->rewind();
+				$body = $stream->getContents();
+			}
+			finally
+			{
+				$stream->seek($position);
+			}
+		}
+		else
+		{
+			$body = $stream->getContents();
+		}
+
+		return $body;
 	}
 
 	/**
