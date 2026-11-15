@@ -1,3 +1,14 @@
-Add Conditionals to show additional output
-Review Namespace, Class Names
-Add Tests for each option in ApiOptions
+- Add Conditionals to show additional output
+- Review Namespace, Class Names
+- Add Tests for each option in ApiOptions
+- Add deterministic Guzzle MockHandler tests alongside the live httpbin tests.
+- Add regression tests with each fix for custom headers, HTTP/transport
+  exceptions, disabled assertions, optional empty JSON bodies, and repeated
+  response-body reads.
+- Assert User-Agent and cookies on the actual outgoing request. The current
+  User-Agent test only checks a property; the cookie test checks no cookies.
+- Cover successful HTML pages, multipart uploads, redirects/history, cookie
+  persistence across calls, relative endpoints, and deprecated wrapper methods.
+- Replace the constant-only sanity check with a meaningful library assertion.
+- Configure source coverage collection before choosing a coverage target;
+  the current PHPUnit configuration has an empty source section.
