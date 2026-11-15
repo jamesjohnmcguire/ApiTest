@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-
+    name: Locked dependencies (PHP 8.5.12)
     runs-on: ubuntu-latest
 
     steps:
@@ -20,22 +20,56 @@ jobs:
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
-        php-version: '8.4'
+        php-version: '8.5.12'
+        extensions: dom, filter, iconv, mbstring, simplexml, tokenizer, xml, xmlwriter
+        coverage: none
+        tools: composer:v2
 
     - name: Validate composer.json and composer.lock
       run: composer validate --strict
 
-    - name: Cache Composer packages
-      id: composer-cache
-      uses: actions/cache@v3
-      with:
-        path: vendor
-        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-php-
+    - name: Install locked dependencies
+      run: composer install --prefer-dist --no-progress --no-interaction
 
-    - name: Install dependencies
-      run: composer install --prefer-dist --no-progress
+    - name: Check platform requirements
+      run: composer check-platform-reqs --lock
 
     - name: Run test suite
-      run: composer run-script test
+      run: composer test
+
+    - name: Analyze PHP compatibility and types
+      run: vendor/bin/phpstan analyse --no-progress
+
+    - name: Check source style and PHP compatibility
+      run: vendor/bin/phpcs -sp --standard=ruleset.xml SourceCode
+
+    - name: Check test style and PHP compatibility
+      run: vendor/bin/phpcs -sp --standard=ruleset.tests.xml Tests
+
+  compatibility:
+    name: Resolved dependencies (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.2', '8.3', '8.4', '8.5' ]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php }}
+        extensions: dom, filter, iconv, mbstring, simplexml, tokenizer, xml, xmlwriter
+        coverage: none
+        tools: composer:v2
+
+    - name: Resolve dependencies for this PHP version
+      run: composer update --prefer-dist --no-progress --no-interaction
+
+    - name: Check platform requirements
+      run: composer check-platform-reqs
+
+    - name: Run test suite
+      run: composer test
