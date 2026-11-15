@@ -40,6 +40,12 @@ jobs:
     - name: Analyze PHP compatibility and types
       run: vendor/bin/phpstan analyse --no-progress
 
+    - name: Check code quality
+      run: >-
+        vendor/bin/phpmd analyze SourceCode Tests
+        --ruleset configuration/phpmd.xml
+        --no-progress --threads=1
+
     - name: Check source style and PHP compatibility
       run: vendor/bin/phpcs -sp --standard=ruleset.xml SourceCode
 

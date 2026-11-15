@@ -18,6 +18,13 @@ ECHO Code Analysis...
 CALL vendor\bin\phpstan.phar.bat analyse
 
 ECHO .
+ECHO Checking Code Quality...
+CALL vendor\bin\phpmd.bat analyze SourceCode Tests ^
+    --ruleset configuration/phpmd.xml ^
+    --no-progress --threads=1
+IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
+
+ECHO .
 ECHO Checking Code Styles...
 CALL vendor\bin\phpcs.bat -sp --standard=ruleset.xml SourceCode
 CALL vendor\bin\phpcs.bat -sp --standard=ruleset.tests.xml Tests

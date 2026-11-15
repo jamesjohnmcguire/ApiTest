@@ -18,6 +18,12 @@ echo Code Analysis...
 vendor/bin/phpstan.phar analyse
 
 echo
+echo Checking Code Quality...
+vendor/bin/phpmd analyze SourceCode Tests \
+    --ruleset configuration/phpmd.xml \
+    --no-progress --threads=1 || exit $?
+
+echo
 echo Checking Code Styles...
 vendor/bin/phpcs -sp --standard=ruleset.xml SourceCode
 vendor/bin/phpcs -sp --standard=ruleset.tests.xml Tests
