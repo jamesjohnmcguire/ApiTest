@@ -4,11 +4,6 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 cd ..
 
-if [[ ${1:-} == "release" && -z ${2:-} ]] ; then
-	echo "No Version Tag Supplied for Release" >&2
-	exit 1
-fi
-
 echo Checking Composer...
 composer install --prefer-dist
 composer validate --strict
@@ -38,20 +33,16 @@ echo
 echo Running Automated Tests
 vendor/bin/phpunit --configuration Tests/phpunit.xml
 
-if [[ ${1:-} == "release" ]] ; then
-	echo
-	echo Deploying...
+if [[ ${1:-} == "publish" ]] ; then
+	[[ $(git branch --show-current) == "main" ]] || exit 1
+	[[ -z $(git status --porcelain) ]] || exit 1
+	version=$(awk '$2 == "@version" {print $3; exit}' SourceCode/APITester.php)
+	[[ -n $version ]] || exit 1
 
-	releaseArchive="digitalzenworks-apitest.zip"
-
-	if [ -f "$releaseArchive" ] ; then
-		rm "$releaseArchive"
-	fi
-
-	zip -r "$releaseArchive" . -x ".git/*" -x ".vscode/*" -x "vendor/*" \
-		-x "Tests/.phpunitCache/*" -x "ApiTest.code-workspace"
-
-	gh release create "v$2" "$releaseArchive" --verify-tag \
+	echo "Publishing v$version..."
+	git tag -a "v$version" -m "Release $version"
+	git push --atomic --no-follow-tags origin \
+		HEAD:refs/heads/main "refs/tags/v$version"
+	gh release create "v$version" --verify-tag \
 		--notes-file Support/releaseNotes.md
-	rm "$releaseArchive"
 fi

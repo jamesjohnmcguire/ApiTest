@@ -4,8 +4,6 @@ SETLOCAL
 CD /D "%~dp0.."
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
-IF /I "%~1"=="release" IF "%~2"=="" GOTO missingVersion
-
 ECHO Checking Composer...
 CALL composer install --prefer-dist
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
@@ -43,24 +41,27 @@ ECHO Running Automated Tests
 CALL vendor\bin\phpunit.bat --config Tests\phpunit.xml
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
-IF /I NOT "%~1"=="release" EXIT /B 0
+IF /I NOT "%~1"=="publish" EXIT /B 0
 
-ECHO Deploying...
-SET "releaseArchive=digitalzenworks-apitest.zip"
-IF EXIST "%releaseArchive%" DEL /Q "%releaseArchive%"
+FOR /F "delims=" %%B IN ('git branch --show-current') DO SET "branch=%%B"
+IF NOT "%branch%"=="main" EXIT /B 1
+FOR /F "delims=" %%S IN ('git status --porcelain') DO (
+    ECHO Commit all changes before publishing.
+    EXIT /B 1
+)
+
+SET "version="
+FOR /F "tokens=3" %%V IN (
+    'findstr /C:"@version" SourceCode\APITester.php'
+) DO SET "version=%%V"
+IF NOT DEFINED version EXIT /B 1
+
+ECHO Publishing v%version%...
+git tag -a "v%version%" -m "Release %version%"
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-
-CALL zip -r "%releaseArchive%" . -x ".git/*" -x ".vscode/*" -x "vendor/*" ^
-    -x "Tests/.phpunitCache/*" -x "ApiTest.code-workspace"
+git push --atomic --no-follow-tags origin ^
+    HEAD:refs/heads/main "refs/tags/v%version%"
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-
-CALL gh release create "v%~2" "%releaseArchive%" --verify-tag ^
+CALL gh release create "v%version%" --verify-tag ^
     --notes-file Support/releaseNotes.md
-IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-
-DEL /Q "%releaseArchive%"
 EXIT /B %ERRORLEVEL%
-
-:missingVersion
-ECHO No Version Tag Supplied for Release
-EXIT /B 1
