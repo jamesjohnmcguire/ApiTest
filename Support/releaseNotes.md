@@ -1,6 +1,6 @@
 # Release Notes
 
-## Unreleased
+## 1.9.44
 
 - Set the supported PHP minimum to 8.2.
 - Update Guzzle and PHPUnit.
