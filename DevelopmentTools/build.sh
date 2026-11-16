@@ -20,9 +20,7 @@ vendor/bin/phpstan.phar analyse
 
 echo
 echo Checking Code Quality...
-vendor/bin/phpmd analyze SourceCode Tests \
-    --ruleset configuration/phpmd.xml \
-    --no-progress --threads=1
+vendor/bin/phpmd analyze SourceCode Tests --ruleset configuration/phpmd.xml --no-progress --threads=1
 
 echo
 echo Checking Code Styles...
@@ -41,8 +39,7 @@ if [[ ${1:-} == "publish" ]] ; then
 
 	echo "Publishing v$version..."
 	git tag -a "v$version" -m "Release $version"
-	git push --atomic --no-follow-tags origin \
-		HEAD:refs/heads/main "refs/tags/v$version"
-	gh release create "v$version" --verify-tag \
-		--notes-file Support/releaseNotes.md
+	git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/v$version"
+	gh release create "v$version" --verify-tag --notes-file Support/releaseNotes.md
+	echo "WOULD HAVE: ************** Publishing v$version..."
 fi

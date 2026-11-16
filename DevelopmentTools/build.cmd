@@ -14,8 +14,7 @@ CALL composer outdated --direct
 
 ECHO .
 ECHO Checking code syntax...
-CALL vendor/bin/parallel-lint --exclude .git --exclude Support ^
-    --exclude vendor .
+CALL vendor/bin/parallel-lint --exclude .git --exclude Support --exclude vendor .
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
@@ -25,9 +24,7 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Checking Code Quality...
-CALL vendor\bin\phpmd.bat analyze SourceCode Tests ^
-    --ruleset configuration/phpmd.xml ^
-    --no-progress --threads=1
+CALL vendor\bin\phpmd.bat analyze SourceCode Tests --ruleset configuration/phpmd.xml --no-progress --threads=1
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
@@ -51,17 +48,13 @@ FOR /F "delims=" %%S IN ('git status --porcelain') DO (
 )
 
 SET "version="
-FOR /F "tokens=3" %%V IN (
-    'findstr /C:"@version" SourceCode\APITester.php'
-) DO SET "version=%%V"
+FOR /F "tokens=3" %%V IN ('findstr /C:"@version" SourceCode\APITester.php') DO SET "version=%%V"
 IF NOT DEFINED version EXIT /B 1
 
 ECHO Publishing v%version%...
 git tag -a "v%version%" -m "Release %version%"
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-git push --atomic --no-follow-tags origin ^
-    HEAD:refs/heads/main "refs/tags/v%version%"
+git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/v%version%"
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-CALL gh release create "v%version%" --verify-tag ^
-    --notes-file Support/releaseNotes.md
+CALL gh release create "v%version%" --verify-tag --notes-file Support/releaseNotes.md
 EXIT /B %ERRORLEVEL%
