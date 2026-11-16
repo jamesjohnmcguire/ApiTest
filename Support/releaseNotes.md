@@ -9,3 +9,4 @@
 - Fix HTTP error response handling and preserve transport exceptions.
 - Allow empty response bodies when content is optional.
 - Preserve seekable response bodies and stream positions during validation.
+- Correct installation and usage examples.

@@ -16,172 +16,153 @@ Use a current security patch release of your PHP version. Local development uses
 * [PHPUnit 11, 12, or 13](https://phpunit.de/), selected by Composer for your PHP version.
 
 ## Installation
+
 ### Git
+
+```sh
 git clone https://github.com/jamesjohnmcguire/ApiTest
+```
 
 ### Composer
-composer require --dev https://packagist.org/packages/digitalzenworks/api-test
 
-## Usage:
+```sh
+composer require --dev digitalzenworks/api-test
+```
+
+## Usage
 
 ### API Testing
 
-The main core class - ```APITester``` with it's main method - ```apiEndPointTest```.  You can call it like this:
+`APITester` sends requests and checks responses with `apiEndPointTest()`.
 
 ```php
 require_once 'vendor/autoload.php';
 
-use DigitalZenWorks\ApiTest\ApiTester;
+use DigitalZenWorks\ApiTest\APITester;
+use DigitalZenWorks\ApiTest\TestOptions;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
-final class UnitTests extends TestCase
+final class ApiTests extends TestCase
 {
-    #[Test]
-    public function ApiEndPointPostSuccess()
-    {
-        $data =
-        [
-            'name' => 'Somebody',
-            'email' => 'Somebody@example.com'
-        ];
+	#[Test]
+	public function postJson() : void
+	{
+		$apiTester = new APITester('https://httpbin.org');
+		$options = new TestOptions();
+		$options->requestDataType = 'json';
+		$data =
+		[
+			'name'  => 'Somebody',
+			'email' => 'Somebody@example.com'
+		];
 
-        $apiTester = new APITester('https://httpbin.org');
-        $testOptions = new TestOptions();
-        $testOptions->tryBasicAsserts = false;
+		$body = $apiTester->apiEndPointTest('POST', '/post', $data, $options);
+		$response = json_decode($body, true);
 
-        $response =
-            $this->apiTester->apiEndPointTest(
-                'POST', 'https://httpbin.org/post', $data, $testOptions);
-
-        $this->assertIsArray($response);
-    }
-)
+		$this->assertIsArray($response);
+		$this->assertEquals($data, $response['json']);
+	}
+}
 ```
 
-The apiEndPointTest parameters are:
+The method returns the response body as a string.
 
-| Parameter   | Type        | Parameter                                       |
-| ----------- | ----------- | ----------------------------------------------- |
-| method      | string      | The HTTP method to use.                         |
-| endPoint    | string      | The API end point.                              |
-| data        | ?string     | The request data.                               |
-| testOptions | TestOptions | A set of options.                               |
-|             |             | Refer to TestOptions for details.               |
+| Parameter | Type | Description |
+| --- | --- | --- |
+| method | string | HTTP method. |
+| endPoint | string | Absolute URL or path relative to the configured host. |
+| data | array, string, or null | Request data. |
+| testOptions | TestOptions | Request options and response assertions. |
 
-TestOptions is an object with the following properties:
+`TestOptions` properties:
 
-| Property                | Default                    | Description          |
-| ----------------------- | -------------------------- | -------------------- |
-| contentRequired         | true                       | Indicates whether    |
-|                         |                            | content is required  |
-|                         |                            | in the response      |
-|                         |                            | body.                |
-| errorExpected           | false                      | Indicates whether an |
-|                         |                            | error is expected.   |
-| guzzleAdditionalOptions | null                       | Additional Guzzle    |
-|                         |                            | options to be        |
-|                         |                            | included.            |
-| requestDataType         | null                       | The data type for    |
-|                         |                            | the request.  Can be |
-|                         |                            | one of the following |
-|                         |                            | values: 'body',      |
-|                         |                            | 'form_params',       |
-|                         |                            | 'json' or            |
-|                         |                            | 'multipart'.         |
-| tryBasicAsserts         | true                       | Indicates whether    |
-|                         |                            | included basic       |
-|                         |                            | assertions should be |
-|                         |                            | tried.               |
-| userAgent               | <recent Chrome user agent> | The user agent to    |
-|                         |                            | include in           |
-|                         |                            | the headers.         |
+| Property | Default | Description |
+| --- | --- | --- |
+| contentRequired | true | Require nonempty response content. |
+| errorExpected | false | Expect an HTTP error; decoded arrays must contain `error`. |
+| guzzleAdditionalOptions | null | Additional Guzzle request options. |
+| requestDataType | null | Send data using `body`, `form_params`, `json`, or `multipart`. |
+| tryBasicAsserts | true | Run built-in response assertions. |
+| userAgent | Chrome user agent | Value of the User-Agent header. |
 
 ### Page or End-to-End Testing
 
-This also supports testing HTML pages directly.  You can call it like this:
+`PageTester` checks HTML responses with `webPageTest()`.
 
 ```php
 require_once 'vendor/autoload.php';
 
 use DigitalZenWorks\ApiTest\PageTester;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
-final class UnitTests extends TestCase
+final class PageTests extends TestCase
 {
-    #[Test]
-    public function SimplePage()
-    {
-        PageTester $pageTester =
-            new PageTester('https://httpbin.org', 'text/html', 'text/html');
+	#[Test]
+	public function htmlPage() : void
+	{
+		$pageTester =
+			new PageTester('https://httpbin.org', 'text/html', 'text/html');
+		$content = $pageTester->webPageTest('GET', '/html');
 
-        $endPoint = 'https://httpbin.org/get';
-
-        $content = $pageTester->webPageTest('GET', $endPoint, null);
-
-        $this->assertNotNull($content);
-        $this->assertNotEmpty($content);
-        $this->assertStringContainsStringIgnoringCase(
-            '<!DOCTYPE html>', $content);
-    }
+		$this->assertStringContainsStringIgnoringCase(
+			'<!DOCTYPE html>',
+			$content);
+	}
 }
 ```
+
 ### Additional Examples
 
-You can refer to the unit tests for additional example usage.
-
+See `Tests/` for more examples.
 
 ## Additional Notes
-This uses Guzzle to process the API request.
 
-You can now directly access the Guzzle client with:
-```
+Access the Guzzle client through `$pageTester->client`:
+
+```php
 $guzzleClient = $pageTester->client;
 ```
 
 ### Guzzle Response Object
 
-You can access the Guzzle response object by accessing the public $response property of PageTester. like:
+Access the latest response through `$pageTester->response`:
 
+```php
+$response = $pageTester->response;
+$status = $response->getStatusCode();
+$this->assertEquals(200, $status);
 ```
-    $response = $pageTester->response;
-    $status = $response->getStatusCode();
-    $this->assertEquals(200, $status);
-```
-
-Note: Status is already checked within TestSitePage. It's just included here for the purposes of example.
 
 ### Guzzle History Object
 
-You can also access the Guzzle history (handler) object by accessing the public $response property of PageTester. like:
+Inspect requests, responses, and redirects through `$pageTester->history`:
 
+```php
+$history = $pageTester->history;
 ```
-    $history = $pageTester->history;
-    $redirects = count($history) - 1;
-    $this->assertEquals(1, $redirects);
-```
-
-This can be useful for tracking redirects, among other things.
 
 ### Cookies Support
 
-This now supports cookies over multiple calls.
- You can also access the cookies by accessing the public $cookies property of PageTester.
+Cookies persist across requests through `$pageTester->cookieJar`:
 
-```
-    $cookieJar = $pageTester->cookieJar;
+```php
+$cookieJar = $pageTester->cookieJar;
 ```
 
 ### Details on `tryBasicAsserts`
 
-If `tryBasicAsserts` is true, several basic assertions will be performed based on the provided options and response. Below is a summary of the assertions, their purposes, and the conditions under which they are applied.
+With `tryBasicAsserts = true`, these checks apply:
 
-| Assertion | Description | Condition |
-|-----------|-------------|-----------|
-| `assertNotEmpty($body)` | Verifies that the content body is not empty. | Checked if `$contentRequired` is `true`. |
-| `assertJson($body)` | Validates that the content body is valid JSON. | Checked if `$jsonRequired` is `true`. |
-| `assertEquals(200, $status)` | Ensures the HTTP status code is 200 (OK). | Checked if `$errorExpected` is `false`. |
-| `assertNotEquals(200, $status)` | Ensures the HTTP status code is not 200. | Checked if `$errorExpected` is `true`. |
-| `assertArrayHasKey('error', $data)` | Checks if the `error` key exists in the data array. | Checked if `$errorExpected` is `true`. |
-| `assertArrayNotHasKey('error', $data)` | Checks if the `error` key does not exist in the data array. | Checked if `$errorExpected` is `false`. |
-| `assertTrue($errorExpected)` | Verifies that `$errorExpected` is `true`. | Checked during exception handling. |
+| Assertion | Condition |
+| --- | --- |
+| `assertNotEmpty($data)` | Content is required. |
+| `assertJson($body)` | JSON is expected, unless an empty body is optional. |
+| `assertEquals(200, $status)` | No HTTP error is expected. |
+| `assertNotEquals(200, $status)` | An HTTP error is expected. |
+| `assertArrayHasKey('error', $data)` | An error is expected and decoded data is an array. |
+| `assertArrayNotHasKey('error', $data)` | No error is expected and decoded data is an array. |
 
 ## Contributing
 
