@@ -19,7 +19,7 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Code Analysis...
-CALL vendor\bin\phpstan.phar.bat analyse
+CALL vendor\bin\phpstan.phar.bat analyse --configuration=configuration/phpstan.neon
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
@@ -29,9 +29,9 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Checking Code Styles...
-CALL vendor\bin\phpcs.bat -sp --standard=ruleset.xml SourceCode
+CALL vendor\bin\phpcs.bat -sp --standard=configuration/ruleset.xml SourceCode
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-CALL vendor\bin\phpcs.bat -sp --standard=ruleset.tests.xml Tests
+CALL vendor\bin\phpcs.bat -sp --standard=configuration/ruleset.tests.xml Tests
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO Running Automated Tests

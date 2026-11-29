@@ -12,9 +12,9 @@ Run commands from the repository root. Use PHP compatible with the locked depend
 - `composer validate --strict`: validate Composer metadata.
 - `composer test`: run PHPUnit with `Tests/phpunit.xml`.
 - `vendor/bin/phpunit -c Tests/phpunit.xml --filter getSuccess`: run a focused test.
-- `vendor/bin/phpstan analyse`: analyze source and tests at level 7.
-- `vendor/bin/phpcs --standard=ruleset.xml SourceCode`: check source style.
-- `vendor/bin/phpcs --standard=ruleset.tests.xml Tests`: check test style.
+- `vendor/bin/phpstan analyse --configuration=configuration/phpstan.neon`: analyze source and tests at level 7.
+- `vendor/bin/phpcs --standard=configuration/ruleset.xml SourceCode`: check source style.
+- `vendor/bin/phpcs --standard=configuration/ruleset.tests.xml Tests`: check test style.
 - `DevelopmentTools\build.cmd` (Windows) or `bash DevelopmentTools/build.sh`: install dependencies, validate metadata, lint syntax, analyze code, check style, and run tests.
 
 This library has no standalone application server to launch.

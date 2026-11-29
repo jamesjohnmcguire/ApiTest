@@ -38,7 +38,7 @@ jobs:
       run: composer test
 
     - name: Analyze PHP compatibility and types
-      run: vendor/bin/phpstan analyse --no-progress
+      run: vendor/bin/phpstan analyse --configuration=configuration/phpstan.neon --no-progress
 
     - name: Check code quality
       run: >-
@@ -47,10 +47,10 @@ jobs:
         --no-progress --threads=1
 
     - name: Check source style and PHP compatibility
-      run: vendor/bin/phpcs -sp --standard=ruleset.xml SourceCode
+      run: vendor/bin/phpcs -sp --standard=configuration/ruleset.xml SourceCode
 
     - name: Check test style and PHP compatibility
-      run: vendor/bin/phpcs -sp --standard=ruleset.tests.xml Tests
+      run: vendor/bin/phpcs -sp --standard=configuration/ruleset.tests.xml Tests
 
   compatibility:
     name: Resolved dependencies (PHP ${{ matrix.php }})

@@ -23,7 +23,7 @@
 	<exclude-pattern>vendor</exclude-pattern>
 
 	<!-- Check all files in this directory and the directories below it. -->
-	<file>.</file>
+	<file>..</file>
 
 	<rule ref="Generic.Files.LineLength">
 		<properties>
