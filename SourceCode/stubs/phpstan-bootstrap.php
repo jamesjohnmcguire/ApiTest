@@ -1,13 +1,14 @@
 <?php
 
 /**
- * Notarization Application PlugIn - PHPStan Bootstrap File
+ * PHPStan bootstrap for ApiTest.
  *
- * @package   NotarizationApplicationPlugIn
+ * @package   APITest
  * @author    James John McGuire <jamesjohnmcguire@gmail.com>
  * @copyright 2017 - 2026 James John McGuire <jamesjohnmcguire@gmail.com>
- * @license   MIT
- * @link      https://jamesjohnmcguire@bitbucket.org/jamesjohnmcguire/notaryformplugin
+ * @license   MIT https://opensource.org/licenses/MIT
+ * @version   1.9.44
+ * @link      https://github.com/jamesjohnmcguire/ApiTest
  */
 
 declare(strict_types=1);

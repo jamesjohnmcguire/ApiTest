@@ -1,7 +1,7 @@
 <?php
 
 /**
- * An end to end API tester.
+ * API request behavior tests.
  *
  * @package   APITest
  * @author    James John McGuire <jamesjohnmcguire@gmail.com>

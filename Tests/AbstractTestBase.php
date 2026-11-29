@@ -1,7 +1,7 @@
 <?php
 
 /**
- * An end to end API tester.
+ * Shared base class for ApiTest tests.
  *
  * @package   APITest
  * @author    James John McGuire <jamesjohnmcguire@gmail.com>
