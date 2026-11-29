@@ -41,7 +41,7 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Generating Documentation...
-php vendor\bin\phpdoc --setting=graphs.enabled=false -d SourceCode -t Documentation --ignore "SourceCode/vendor/"
+php vendor\bin\phpdoc --setting=graphs.enabled=false --title ApiTest -d SourceCode -t Documentation --ignore "SourceCode/stubs/**"
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 IF /I NOT "%~1"=="publish" EXIT /B 0

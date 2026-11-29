@@ -39,7 +39,7 @@ jobs:
 
     - name: Generate API documentation
       run: |
-        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" phpdoc/phpdoc:3.10.0 --setting=graphs.enabled=true -d SourceCode -t Documentation
+        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" phpdoc/phpdoc:3.10.0 --setting=graphs.enabled=true --title ApiTest -d SourceCode -t Documentation --ignore "SourceCode/stubs/**"
         test -s Documentation/graphs/classes.svg
         grep -q '<svg' Documentation/graphs/classes.svg
 
