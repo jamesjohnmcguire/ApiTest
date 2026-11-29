@@ -1,20 +1,25 @@
 @ECHO OFF
 SETLOCAL
+FOR /F %%E IN ('echo prompt $E ^| cmd /d /q') DO SET "escape=%%E"
 
 CD /D "%~dp0.."
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
-ECHO Checking Composer...
+ECHO %escape%[36mChecking Composer...%escape%[0m
 CALL composer install --prefer-dist
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 CALL composer validate --strict
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-ECHO Outdated:
+ECHO %escape%[36mOutdated:%escape%[0m
 CALL composer outdated --direct
+
+ECHO %escape%[36mSecurity audit:%escape%[0m
+CALL composer audit
+IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Checking code syntax...
-CALL vendor\bin\parallel-lint.bat --exclude .git --exclude Support --exclude vendor .
+CALL vendor\bin\parallel-lint.bat SourceCode Tests DevelopmentTools
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .

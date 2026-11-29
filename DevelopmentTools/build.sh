@@ -4,15 +4,18 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 cd ..
 
-echo Checking Composer...
+printf '\033[36mChecking Composer...\033[0m\n'
 composer install --prefer-dist
 composer validate --strict
-echo Outdated:
+printf '\033[36mOutdated:\033[0m\n'
 composer outdated --direct || true
+
+printf '\033[36mSecurity audit:\033[0m\n'
+composer audit
 
 echo
 echo Checking Code Syntax...
-vendor/bin/parallel-lint --exclude .git --exclude vendor .
+vendor/bin/parallel-lint SourceCode Tests DevelopmentTools
 
 echo
 echo Code Analysis...
