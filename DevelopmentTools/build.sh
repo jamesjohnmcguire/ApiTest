@@ -28,8 +28,12 @@ vendor/bin/phpcs -sp --standard=configuration/ruleset.xml SourceCode
 vendor/bin/phpcs -sp --standard=configuration/ruleset.tests.xml Tests
 
 echo
-echo Running Automated Tests
+echo Running Automated Tests...
 vendor/bin/phpunit --configuration Tests/phpunit.xml
+
+echo
+echo Generating Documentation...
+vendor/bin/phpdoc --setting=graphs.enabled=true -d SourceCode -t Documentation --ignore "SourceCode/vendor/"
 
 if [[ ${1:-} == "publish" ]] ; then
 	[[ $(git branch --show-current) == "main" ]] || exit 1

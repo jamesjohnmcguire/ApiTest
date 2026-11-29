@@ -34,11 +34,14 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 CALL vendor\bin\phpcs.bat -sp --standard=configuration/ruleset.tests.xml Tests
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
+ECHO .
 ECHO Running Automated Tests
 CALL vendor\bin\phpunit.bat --config Tests\phpunit.xml
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-:: Currently, not working on windows - phpdocumentor bug
-:: CALL phpdocumentor --setting=graphs.enabled=true -d SourceCode -t Documentation --ignore "SourceCode/vendor/"
+
+ECHO .
+ECHO Generating Documentation...
+php vendor\bin\phpdoc --setting=graphs.enabled=true -d SourceCode -t Documentation --ignore "SourceCode/vendor/"
 
 IF /I NOT "%~1"=="publish" EXIT /B 0
 
