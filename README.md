@@ -1,6 +1,8 @@
 # ApiTest
 A library for testing web APIs with PHPUnit.
 
+[API documentation](https://jamesjohnmcguire.github.io/ApiTest/)
+
 Please :star: star this project!
 
 ## Getting Started

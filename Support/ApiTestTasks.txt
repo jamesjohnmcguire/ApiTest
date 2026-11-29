@@ -1,5 +1,5 @@
 - Add Conditionals to show additional output
-- Review Namespace, Class Names
+- Review Namespace, Class Names; consider renaming APITester to ApiTester in v2.
 - Add Tests for each option in ApiOptions
 - Add deterministic Guzzle MockHandler tests alongside the live httpbin tests.
 - Add regression tests with each fix for custom headers, HTTP/transport

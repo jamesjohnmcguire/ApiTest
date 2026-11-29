@@ -34,19 +34,13 @@ use function PHPUnit\Framework\assertNotEquals;
 
 // phpcs:enable Universal.UseStatements.DisallowUseFunction.FoundWithoutAlias
 
-// phpcs:disable Squiz.Commenting.ClassComment.TagNotAllowed
 /**
  * API Tester class.
  *
  * Contains all the automated API tests.
- *
- * @internal Consider renaming to ApiTester or something more aligned with
- * naming scheme in v2.
  */
 class APITester
 {
-	// phpcs:enable Squiz.Commenting.ClassComment.TagNotAllowed
-
 	/**
 	 * The history container.
 	 *
