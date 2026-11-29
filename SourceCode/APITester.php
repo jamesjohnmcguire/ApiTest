@@ -131,7 +131,7 @@ class APITester
 	 *                                              Contains various options.
 	 *
 	 * @throws RequestException If the request fails without a response.
-	 * @throws \Exception       If another request exception occurs.
+	 * @throws \Exception       If request processing fails.
 	 *
 	 * @return string
 	 */
@@ -184,27 +184,27 @@ class APITester
 	/**
 	 * Test API end point method.
 	 *
-	 * @param string                    $method          The HTTP method to use.
-	 * @param string                    $endPoint        The API end point.
-	 * @param null|array<string>|string $data            The JSON data to
-	 *                                                   process.
-	 * @param boolean | string          $dataType        The data type.  True,
-	 *                                                   if it is multipart form
-	 *                                                   data. Implying some of
-	 *                                                   the data may be binary.
-	 *                                                   If it is a string, the
-	 *                                                   string indicates the
-	 *                                                   type of data ('body',
-	 *                                                   'json', 'form_params').
-	 * @param boolean                   $isError         Indicates whether an
-	 *                                                   error is expected or
-	 *                                                   not.
-	 * @param boolean                   $errorRequired   Indicates whether an
-	 *                                                   error field is expected
-	 *                                                   in the response or not.
-	 * @param boolean                   $contentRequired Indicates whether
-	 *                                                   content is required in
-	 *                                                   the response body.
+	 * @param string                   $method          The HTTP method to use.
+	 * @param string                   $endPoint        The API end point.
+	 * @param null|string|array<mixed> $data            The JSON data to
+	 *                                                  process.
+	 * @param boolean|string           $dataType        The data type.  True,
+	 *                                                  if it is multipart form
+	 *                                                  data. Implying some of
+	 *                                                  the data may be binary.
+	 *                                                  If it is a string, the
+	 *                                                  string indicates the
+	 *                                                  type of data ('body',
+	 *                                                  'json', 'form_params').
+	 * @param boolean                  $isError         Indicates whether an
+	 *                                                  error is expected or
+	 *                                                  not.
+	 * @param boolean                  $errorRequired   Indicates whether an
+	 *                                                  error field is expected
+	 *                                                  in the response or not.
+	 * @param boolean                  $contentRequired Indicates whether
+	 *                                                  content is required in
+	 *                                                  the response body.
 	 *
 	 * @return string
 	 *
@@ -453,9 +453,9 @@ class APITester
 	/**
 	 * Get guzzle options.
 	 *
-	 * @param null|array<string>|string $data        The JSON data to process.
-	 * @param TestOptions               $testOptions The options object.
-	 *                                               Contains various options.
+	 * @param null|string|array<mixed> $data        The JSON data to process.
+	 * @param TestOptions              $testOptions The options object.
+	 *                                              Contains various options.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -491,15 +491,34 @@ class APITester
 			}
 		}
 
-		// The configured user agent takes precedence over supplied headers,
-		// so it needs to be removed first.
-		$headers = $options['headers'] ?? [];
-		$headers = Utils::caselessRemove(['User-Agent'], $headers);
-
-		$headers['User-Agent'] = $testOptions->userAgent;
-		$options['headers'] = $headers;
+		$options['headers'] = $this->getRequestHeaders(
+			$options['headers'] ?? [],
+			$testOptions->userAgent);
 
 		return $options;
+	}
+
+	/**
+	 * Validate headers and apply the configured User-Agent.
+	 *
+	 * @param mixed  $headers   The supplied Guzzle headers option.
+	 * @param string $userAgent The User-Agent to apply.
+	 *
+	 * @throws \InvalidArgumentException If headers are not an array.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	private function getRequestHeaders(mixed $headers, string $userAgent) : array
+	{
+		if (is_array($headers) === false)
+		{
+			throw new \InvalidArgumentException('headers must be an array');
+		}
+
+		$headers = Utils::caselessRemove(['User-Agent'], $headers);
+		$headers['User-Agent'] = $userAgent;
+
+		return $headers;
 	}
 
 	// phpcs:disable Squiz.Commenting.BlockComment.WrongStart

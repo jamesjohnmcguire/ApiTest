@@ -1,5 +1,9 @@
 # Release Notes
 
+## Unreleased
+
+- Correct request type annotations, declare page responses as strings, and validate custom header options.
+
 ## 1.9.44
 
 - Set the supported PHP minimum to 8.2.

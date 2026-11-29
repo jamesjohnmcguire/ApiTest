@@ -37,6 +37,7 @@
 			<file>exceptionTests.php</file>
 			<file>responseBodyTests.php</file>
 			<file>responseStreamTests.php</file>
+			<file>requestTypeTests.php</file>
 		</testsuite>
 	</testsuites>
 </phpunit>

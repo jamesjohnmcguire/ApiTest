@@ -87,7 +87,7 @@ class PageTester extends APITester
 		string $method,
 		string $endPoint,
 		null | array | string $data = null,
-		TestOptions $testOptions = new TestOptions()) : ?string
+		TestOptions $testOptions = new TestOptions()) : string
 	{
 		$responseContent = $this->apiEndPointTest(
 			$method,

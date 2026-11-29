@@ -13,3 +13,4 @@
 - Configure source coverage collection before choosing a coverage target;
   the current PHPUnit configuration has an empty source section.
 - Resolve phpDocumentor 3.10 diagram generation on Windows: PHAR process working directory and .tmp.svg filename mismatch.
+- Investigate PHPCBF Windows write failure with configuration/ruleset.xml (duplicated drive path).

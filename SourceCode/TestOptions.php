@@ -41,6 +41,7 @@ class TestOptions
 
 	/**
 	 * Additional Guzzle options to be included.
+	 * The headers option must be an array or null.
 	 *
 	 * @var null|array<string, mixed>
 	 */
