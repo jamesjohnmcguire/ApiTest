@@ -38,7 +38,10 @@ jobs:
       run: composer test
 
     - name: Generate API documentation
-      run: php vendor/bin/phpdoc --setting=graphs.enabled=false -d SourceCode -t Documentation
+      run: |
+        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" phpdoc/phpdoc:3.10.0 --setting=graphs.enabled=true -d SourceCode -t Documentation
+        test -s Documentation/graphs/classes.svg
+        grep -q '<svg' Documentation/graphs/classes.svg
 
     - name: Analyze PHP compatibility and types
       run: vendor/bin/phpstan analyse --configuration=configuration/phpstan.neon --no-progress
