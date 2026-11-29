@@ -30,7 +30,14 @@
 			name="display_errors"
 			value="true"/>
 	</php>
-	<source/>
+	<source>
+		<include>
+			<directory suffix=".php">../SourceCode</directory>
+		</include>
+		<exclude>
+			<directory>../SourceCode/stubs</directory>
+		</exclude>
+	</source>
 	<testsuites>
 		<testsuite name="all">
 			<file>APITests.php</file>
@@ -38,6 +45,7 @@
 			<file>responseBodyTests.php</file>
 			<file>responseStreamTests.php</file>
 			<file>requestTypeTests.php</file>
+			<file>cookieTests.php</file>
 		</testsuite>
 	</testsuites>
 </phpunit>
