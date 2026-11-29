@@ -44,19 +44,19 @@ jobs:
         grep -q '<svg' Documentation/graphs/classes.svg
 
     - name: Analyze PHP compatibility and types
-      run: vendor/bin/phpstan analyse --configuration=configuration/phpstan.neon --no-progress
+      run: vendor/bin/phpstan analyse --configuration=Configuration/phpstan.neon --no-progress
 
     - name: Check code quality
       run: >-
         vendor/bin/phpmd analyze SourceCode Tests
-        --ruleset configuration/phpmd.xml
+        --ruleset Configuration/phpmd.xml
         --no-progress --threads=1
 
     - name: Check source style and PHP compatibility
-      run: vendor/bin/phpcs -sp --standard=configuration/ruleset.xml SourceCode
+      run: vendor/bin/phpcs -sp --standard=Configuration/ruleset.xml SourceCode
 
     - name: Check test style and PHP compatibility
-      run: vendor/bin/phpcs -sp --standard=configuration/ruleset.tests.xml Tests
+      run: vendor/bin/phpcs -sp --standard=Configuration/ruleset.tests.xml Tests
 
     - name: Upload Pages artifact
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'

@@ -19,16 +19,16 @@ vendor/bin/parallel-lint SourceCode Tests DevelopmentTools
 
 echo
 echo Code Analysis...
-vendor/bin/phpstan.phar analyse --configuration=configuration/phpstan.neon
+vendor/bin/phpstan.phar analyse --configuration=Configuration/phpstan.neon
 
 echo
 echo Checking Code Quality...
-vendor/bin/phpmd analyze SourceCode Tests --ruleset configuration/phpmd.xml --no-progress --threads=1
+vendor/bin/phpmd analyze SourceCode Tests --ruleset Configuration/phpmd.xml --no-progress --threads=1
 
 echo
 echo Checking Code Styles...
-vendor/bin/phpcs -sp --standard=configuration/ruleset.xml SourceCode
-vendor/bin/phpcs -sp --standard=configuration/ruleset.tests.xml Tests
+vendor/bin/phpcs -sp --standard=Configuration/ruleset.xml SourceCode
+vendor/bin/phpcs -sp --standard=Configuration/ruleset.tests.xml Tests
 
 echo
 echo Running Automated Tests...

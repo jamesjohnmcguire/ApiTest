@@ -24,19 +24,19 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Code Analysis...
-CALL vendor\bin\phpstan.phar.bat analyse --configuration=configuration/phpstan.neon
+CALL vendor\bin\phpstan.phar.bat analyse --configuration=Configuration/phpstan.neon
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Checking Code Quality...
-CALL vendor\bin\phpmd.bat analyze SourceCode Tests --ruleset configuration/phpmd.xml --no-progress --threads=1
+CALL vendor\bin\phpmd.bat analyze SourceCode Tests --ruleset Configuration/phpmd.xml --no-progress --threads=1
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Checking Code Styles...
-CALL vendor\bin\phpcs.bat -sp --standard=configuration/ruleset.xml SourceCode
+CALL vendor\bin\phpcs.bat -sp --standard=Configuration/ruleset.xml SourceCode
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-CALL vendor\bin\phpcs.bat -sp --standard=configuration/ruleset.tests.xml Tests
+CALL vendor\bin\phpcs.bat -sp --standard=Configuration/ruleset.tests.xml Tests
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
