@@ -14,7 +14,7 @@ CALL composer outdated --direct
 
 ECHO .
 ECHO Checking code syntax...
-CALL vendor/bin/parallel-lint --exclude .git --exclude Support --exclude vendor .
+CALL vendor\bin\parallel-lint.bat --exclude .git --exclude Support --exclude vendor .
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
@@ -37,6 +37,8 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 ECHO Running Automated Tests
 CALL vendor\bin\phpunit.bat --config Tests\phpunit.xml
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
+:: Currently, not working on windows - phpdocumentor bug
+:: CALL phpdocumentor --setting=graphs.enabled=true -d SourceCode -t Documentation --ignore "SourceCode/vendor/"
 
 IF /I NOT "%~1"=="publish" EXIT /B 0
 
