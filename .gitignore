@@ -3,3 +3,5 @@
 
 *.code-workspace
 /Tests/.phpunitCache/
+/.phpdoc/
+/Documentation/
