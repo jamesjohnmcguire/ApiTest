@@ -41,8 +41,13 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Running Automated Tests
-CALL vendor\bin\phpunit.bat --config Tests\phpunit.xml
+IF EXIST Tests\coverage\summary.txt DEL /Q Tests\coverage\summary.txt
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
+SET "XDEBUG_MODE=coverage"
+CALL vendor\bin\phpunit.bat --config Tests\phpunit.xml --coverage-text=Tests/coverage/summary.txt --only-summary-for-coverage-text
+IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
+IF NOT EXIST Tests\coverage\summary.txt EXIT /B 1
+FOR /F "tokens=2 delims=:" %%C IN ('findstr /C:"Lines:" Tests\coverage\summary.txt') DO FOR /F %%P IN ("%%C") DO ECHO Line coverage: %%P
 
 ECHO .
 ECHO Generating Documentation...

@@ -32,7 +32,10 @@ vendor/bin/phpcs -sp --standard=configuration/ruleset.tests.xml Tests
 
 echo
 echo Running Automated Tests...
-vendor/bin/phpunit --configuration Tests/phpunit.xml
+rm -f Tests/coverage/summary.txt
+XDEBUG_MODE=coverage vendor/bin/phpunit --configuration Tests/phpunit.xml --coverage-text=Tests/coverage/summary.txt --only-summary-for-coverage-text
+test -s Tests/coverage/summary.txt
+awk '/Lines:/ {sub(/.*Lines:[[:space:]]*/, ""); printf "Line coverage: %s\n", $1}' Tests/coverage/summary.txt
 
 echo
 echo Generating Documentation...

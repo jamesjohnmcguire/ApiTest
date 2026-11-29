@@ -5,3 +5,4 @@
 /Tests/.phpunitCache/
 /.phpdoc/
 /Documentation/
+/Tests/coverage/
