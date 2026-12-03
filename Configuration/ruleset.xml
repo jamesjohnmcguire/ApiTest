@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
-<ruleset name="API Tester Coding Standard"
+<ruleset name="API Test Coding Standard"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
 	<config name="testVersion" value="8.2-"/>
 
- 	<rule ref="./ruleset.default.xml"/>
+	<rule ref="./ruleset.default.xml"/>
 
 </ruleset>
