@@ -4,4 +4,4 @@
 - Add deterministic tests for multipart uploads, redirects/history, and deprecated wrapper methods.
 - Review coverage gaps before choosing a minimum coverage target.
 - Resolve phpDocumentor 3.10 diagram generation on Windows: PHAR process working directory and .tmp.svg filename mismatch.
-- Investigate PHPCBF Windows write failure with Configuration/ruleset.xml (duplicated drive path).
+- Fix PHPCBF on Windows by removing the relative basepath argument from Configuration/ruleset.default.xml. Verify both the source and test rulesets can fix a file without duplicating the absolute path.
