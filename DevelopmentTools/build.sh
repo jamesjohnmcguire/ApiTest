@@ -51,5 +51,5 @@ if [[ ${1:-} == "publish" ]] ; then
 	git tag -a "v$version" -m "Release $version"
 	git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/v$version"
 	gh release create "v$version" --verify-tag --notes-file Support/releaseNotes.md
-	echo "WOULD HAVE: ************** Publishing v$version..."
+	echo "Published v$version."
 fi
