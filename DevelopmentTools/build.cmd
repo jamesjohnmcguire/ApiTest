@@ -18,7 +18,7 @@ CALL composer outdated --direct
 
 ECHO.
 ECHO %escape%[36mSecurity audit:%escape%[0m
-CALL composer audit
+CALL composer audit --locked --abandoned=report
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO.
@@ -32,22 +32,26 @@ CALL vendor\bin\phpstan.phar.bat analyse --configuration=Configuration/phpstan.n
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO.
-ECHO %escape%[36mChecking Code Quality...%escape%[0m
-CALL vendor\bin\phpmd.bat analyze SourceCode Tests --ruleset Configuration/phpmd.xml --no-progress --threads=1
+ECHO %escape%[36mChecking Code Quality - SourceCode...%escape%[0m
+CALL vendor\bin\phpmd.bat analyze --ruleset Configuration/phpmd.xml --threads=1 SourceCode
+IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
+ECHO %escape%[36mChecking Code Quality - Tests...%escape%[0m
+CALL vendor\bin\phpmd.bat analyze --ruleset Configuration/phpmd.tests.xml --threads=1 Tests
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO.
-ECHO %escape%[36mChecking Code Styles...%escape%[0m
-CALL vendor\bin\phpcs.bat -sp --standard=Configuration/ruleset.xml SourceCode
+ECHO %escape%[36mChecking Code Styles - SourceCode...%escape%[0m
+CALL vendor\bin\phpcs.bat --standard=Configuration/ruleset.xml SourceCode
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-CALL vendor\bin\phpcs.bat -sp --standard=Configuration/ruleset.tests.xml Tests
+ECHO %escape%[36mChecking Code Styles - Tests...%escape%[0m
+CALL vendor\bin\phpcs.bat --standard=Configuration/ruleset.tests.xml Tests
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO.
 ECHO %escape%[36mRunning Automated Tests...%escape%[0m
 IF EXIST Tests\coverage\summary.txt DEL /Q Tests\coverage\summary.txt
 SET "XDEBUG_MODE=coverage"
-CALL vendor\bin\phpunit.bat --config Tests\phpunit.xml --coverage-text=Tests/coverage/summary.txt --only-summary-for-coverage-text
+CALL vendor\bin\phpunit.bat --configuration Tests\phpunit.xml --coverage-text=Tests/coverage/summary.txt --only-summary-for-coverage-text
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 IF NOT EXIST Tests\coverage\summary.txt EXIT /B 1
 
@@ -61,21 +65,26 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 IF /I NOT "%~1"=="publish" EXIT /B 0
 
+SET "branch="
 FOR /F "delims=" %%B IN ('git branch --show-current') DO SET "branch=%%B"
 IF NOT "%branch%"=="main" EXIT /B 1
-FOR /F "delims=" %%S IN ('git status --porcelain') DO (
+FOR /F "delims=" %%S IN ('git status --porcelain 2^>^&1') DO (
     ECHO Commit all changes before publishing.
     EXIT /B 1
 )
 
 SET "version="
-FOR /F "tokens=3" %%V IN ('findstr /C:"@version" SourceCode\APITester.php') DO SET "version=%%V"
-IF NOT DEFINED version EXIT /B 1
+SET "versionFile=SourceCode\APITester.php"
 
-ECHO Publishing v%version%...
-git tag -a "v%version%" -m "Release %version%"
+FOR /F "tokens=3" %%V IN ('findstr /C:"@version" %versionFile%') DO IF NOT DEFINED version SET "version=%%V"
+SET version | FINDSTR /R /X /C:"version=[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*" >NUL
+IF ERRORLEVEL 1 EXIT /B 1
+
+SET "tag=v%version%"
+ECHO Publishing %tag%...
+git tag --annotate --message "Release %tag%" "%tag%"
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/v%version%"
+git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/%tag%"
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
-CALL gh release create "v%version%" --verify-tag --notes-file Support/releaseNotes.md
+CALL gh release create "%tag%" --notes-file Support/releaseNotes.md --verify-tag
 EXIT /B %ERRORLEVEL%
