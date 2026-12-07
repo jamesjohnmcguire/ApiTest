@@ -2,6 +2,7 @@
 <ruleset name="API Test Coding Standard"
 	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
+	<!-- Set which version of PHP for compatibility checking. -->
 	<config name="testVersion" value="8.2-"/>
 
 	<rule ref="./ruleset.default.xml"/>
