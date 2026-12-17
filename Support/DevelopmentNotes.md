@@ -1,4 +1,7 @@
-# Releasing
+# Documentation
+	https://jamesjohnmcguire.github.io/ApiTest/
+
+# Release Process
 
 Run `DevelopmentTools\build.cmd` from CMD or `bash DevelopmentTools/build.sh` from Git Bash for local checks and tests. Append `publish` to run the same checks, push the version tag, and create the GitHub release.
 
